@@ -35,7 +35,6 @@ footer a:hover,footer a:focus-visible{color:var(--ivory)}
   transition:opacity .6s,scale .9s var(--out)}
 .gaze:nth-child(odd){translate:0 -5%}
 .gaze:nth-child(even){translate:0 5%}
-.gaze::before{content:"";position:absolute;inset:8% -6% 18%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--z) 20%,transparent),transparent);opacity:calc(var(--lid) * .55)}   /* 눈꺼풀을 따라 켜지고 꺼지는 번짐 */
 .gaze:focus-visible{outline:1px solid var(--z);outline-offset:-1rem}
 .gaze.on{scale:1.05}
 .row.picked .gaze:not(.on){opacity:.3}
@@ -47,12 +46,6 @@ footer a:hover,footer a:focus-visible{color:var(--ivory)}
 .pose img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shade{filter:grayscale(1) brightness(.55) contrast(1.3);opacity:calc(.09 + max(var(--near,0),var(--lit,0)) * .42);transition:opacity .7s}
 .gaze.on{--lit:1}
-.glow{position:absolute;inset:0;filter:brightness(1.3) saturate(1.5) drop-shadow(0 0 .3rem var(--z)) drop-shadow(0 0 1.3rem var(--z));animation:breathe 3.1s ease-in-out calc(var(--i) * -.8s) infinite alternate}
-.lens{position:absolute;inset:0;
-  --m:radial-gradient(ellipse var(--rx) calc(var(--ry) * var(--lid)) at var(--x1) var(--y1),#000 42%,transparent 100%),radial-gradient(ellipse var(--rx) calc(var(--ry) * var(--lid)) at var(--x2) var(--y2),#000 42%,transparent 100%);
-  -webkit-mask-image:var(--m);mask-image:var(--m)}
-.lens i{position:absolute;inset:0;background:var(--z);mix-blend-mode:screen;opacity:.42}
-
 .said{position:relative;min-height:5.2rem;margin-top:-3rem;text-align:center;opacity:0;translate:0 .6rem;transition:opacity .5s,translate .7s var(--out)}
 .said.show{opacity:1;translate:0 0}
 .said b{font-size:clamp(1.5rem,2.6vw,2.4rem);color:var(--z)}
@@ -91,21 +84,19 @@ footer a:hover,footer a:focus-visible{color:var(--ivory)}
 <link rel="stylesheet" href="assets/teaser.css">
 </head>
 <body data-scene="teaser">
-<div class="atmosphere" aria-hidden="true"><i></i><i></i></div>
 <button type="button" class="sound-toggle" aria-label="효과음 켜기" aria-pressed="false"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">SOUND OFF</span></button>
 <div class="stage">
   <header>
     <span class="brand">THE CITY</span>
     <span class="status" id="status"></span>
   </header>
-  <section aria-label="도시를 지배하는 네 빌런"><p class="watch-note">어둠 속에서, 그들이 당신을 보고 있다.</p><div class="row" id="row"></div><p class="gaze-hint">시선에 닿으면 정체가 드러납니다</p></section>
+  <div class="row" id="row"></div>
   <p class="said" id="said" aria-live="polite"><b class="tall"></b><q></q></p>
   <div class="bill">
-    <p class="eyebrow">THE CITY IS THEIRS.</p>
     <h1><span class="tall" id="headline"></span></h1>
     <p id="line"></p>
   </div>
-  <footer><a href="index.html">REPLAY INTRO</a><span>FOUR RULERS. NO HEROES.</span></footer>
+  <footer><a href="index.html">REPLAY INTRO</a></footer>
 </div>
 
 <script src="assets/sound.js"></script>
