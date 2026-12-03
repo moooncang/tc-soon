@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060a">
+<title>THE CITY · COMING SOON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Gothic+A1:wght@300;500&family=Noto+Serif+KR:wght@600&display=swap" rel="stylesheet">
+<style>
+/* 눈꺼풀: 1이면 다 뜬 눈, 0이면 감은 눈. 등록해야 값이 부드럽게 이어진다 */
+@property --lid{syntax:"<number>";inherits:true;initial-value:1}
+:root{--ground:#04060a;--ivory:#e9e4d8;--dim:#8f99a8;--out:cubic-bezier(.16,1,.3,1);
+  --serif:"Bodoni Moda",serif;--myeongjo:"Noto Serif KR",serif;--pad:clamp(1.2rem,4vw,3.5rem)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ground)}
+body{min-height:100svh;color:var(--ivory);font-family:"Gothic A1",system-ui,sans-serif;font-weight:300;line-height:1.7;word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.tall{display:inline-block;font-family:var(--serif);font-weight:500;line-height:.8;white-space:nowrap;letter-spacing:0;transform:scaleY(1.45);transform-origin:50% 100%;margin-top:.36em}
+
+.stage{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto auto;padding:0 var(--pad)}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;height:4rem;font-size:.7rem;font-weight:500;letter-spacing:.18em;color:var(--dim)}
+.brand{font-family:var(--serif);font-size:1.25rem;letter-spacing:.06em;color:var(--ivory)}
+.status::before{content:"";display:inline-block;width:.45rem;height:.45rem;margin-right:.7em;border-radius:50%;background:#ff3344;animation:dot 1.6s steps(1) infinite}
+footer{justify-content:center}
+footer a{padding:1rem;transition:color .3s}
+footer a:hover,footer a:focus-visible{color:var(--ivory)}
+
+/* ── 지켜보는 눈 ── */
+.row{display:flex;justify-content:center;align-items:center;padding:1rem 0}
+.gaze{position:relative;flex:none;width:clamp(9rem,min(26vw,(100svh - 30rem) * .75),24rem);aspect-ratio:3/4;margin:0 -1.2vw;
+  --lid:0;animation:open 1.5s var(--out) calc(var(--i) * .55s + .5s) forwards,blink var(--bt) calc(var(--i) * .55s + 3.2s) infinite;
+  transition:opacity .6s,scale .9s var(--out)}
+.gaze:nth-child(odd){translate:0 -5%}
+.gaze:nth-child(even){translate:0 5%}
+.gaze::before{content:"";position:absolute;inset:8% -6% 18%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--z) 20%,transparent),transparent);opacity:calc(var(--lid) * .55)}   /* 눈꺼풀을 따라 켜지고 꺼지는 번짐 */
+.gaze:focus-visible{outline:1px solid var(--z);outline-offset:-1rem}
+.gaze.on{scale:1.05}
+.row.picked .gaze:not(.on){opacity:.3}
+.frame{position:absolute;inset:0;overflow:hidden;animation:arrive 2.4s both calc(var(--i) * .55s + .3s);
+  -webkit-mask-image:radial-gradient(ellipse 50% 45% at 50% 45%,#000 40%,transparent 100%);mask-image:radial-gradient(ellipse 50% 45% at 50% 45%,#000 40%,transparent 100%)}
+/* 그림(가로 2.4 : 세로 1)을 눈 사이 간격이 같아지도록 키우고, 두 눈의 가운데를 틀 한가운데에 놓는다 */
+.pose{position:absolute;height:calc(100% * var(--k));aspect-ratio:2.4;left:calc((.5 - 3.2 * var(--k) * var(--mx)) * 100%);top:calc((.45 - var(--k) * var(--my)) * 100%);
+  translate:calc(var(--px,0) * var(--d) * 1px) calc(var(--py,0) * var(--d) * 1px);transition:translate .7s var(--out)}
+.pose img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shade{filter:grayscale(1) brightness(.55) contrast(1.3);opacity:calc(.09 + max(var(--near,0),var(--lit,0)) * .42);transition:opacity .7s}
+.gaze.on{--lit:1}
+.glow{position:absolute;inset:0;filter:brightness(1.3) saturate(1.5) drop-shadow(0 0 .3rem var(--z)) drop-shadow(0 0 1.3rem var(--z));animation:breathe 3.1s ease-in-out calc(var(--i) * -.8s) infinite alternate}
+.lens{position:absolute;inset:0;
+  --m:radial-gradient(ellipse var(--rx) calc(var(--ry) * var(--lid)) at var(--x1) var(--y1),#000 42%,transparent 100%),radial-gradient(ellipse var(--rx) calc(var(--ry) * var(--lid)) at var(--x2) var(--y2),#000 42%,transparent 100%);
+  -webkit-mask-image:var(--m);mask-image:var(--m)}
+.lens i{position:absolute;inset:0;background:var(--z);mix-blend-mode:screen;opacity:.42}
+
+.said{position:relative;min-height:5.2rem;margin-top:-3rem;text-align:center;opacity:0;translate:0 .6rem;transition:opacity .5s,translate .7s var(--out)}
+.said.show{opacity:1;translate:0 0}
+.said b{font-size:clamp(1.5rem,2.6vw,2.4rem);color:var(--z)}
+.said q{display:block;margin-top:.5rem;font-family:var(--myeongjo);font-weight:600;font-size:clamp(.92rem,.4vw + .82rem,1.1rem)}
+
+.bill{padding:.5rem 0 1rem;text-align:center;opacity:0;transition:opacity 1.6s}
+.lit .bill{opacity:1}
+.bill h1{font-size:clamp(2.6rem,min(10.5vw,13svh),9.5rem);font-weight:500}
+.lit .bill h1{animation:tear 6.5s steps(1) 2s infinite}
+.bill p{margin-top:1.1rem;font-family:var(--myeongjo);font-weight:600;font-size:clamp(.95rem,.5vw + .85rem,1.2rem);text-wrap:balance}
+
+@keyframes open{from{--lid:0}55%{--lid:1.2}to{--lid:1}}
+@keyframes blink{0%,90%{--lid:1}93%{--lid:.04}96%,100%{--lid:1}}
+@keyframes arrive{from{opacity:0}}
+@keyframes breathe{from{opacity:.72}to{opacity:1}}
+@keyframes dot{50%{opacity:.15}}
+@keyframes tear{0%,100%{text-shadow:none;translate:0}
+  94%{text-shadow:.04em 0 #ff3344,-.04em 0 #3fd0c0;translate:-.03em 0}
+  96%{text-shadow:-.05em 0 #ff5fc4,.05em 0 #5dff9a;translate:.04em 0}
+  97%{text-shadow:none;translate:0}}
+
+@media (max-width:760px){
+  header,footer{height:3.4rem}
+  .row{flex-wrap:wrap;padding:0}
+  .gaze{width:46vw;margin:-4vw -1vw}
+  .gaze:nth-child(odd),.gaze:nth-child(even){translate:none}
+  .said{min-height:5.6rem;margin-top:-1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .gaze{--lid:1;animation:none}
+  .gaze::before,.glow,.frame,.status::before,.lit .bill h1{animation:none}
+  .pose,.shade,.said,.bill,.gaze{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <span class="brand">THE CITY</span>
+    <span class="status" id="status"></span>
+  </header>
+  <div class="row" id="row"></div>
+  <p class="said" id="said" aria-live="polite"><b class="tall"></b><q></q></p>
+  <div class="bill">
+    <h1><span class="tall" id="headline"></span></h1>
+    <p id="line"></p>
+  </div>
+  <footer><a href="index.html">REPLAY INTRO</a></footer>
+</div>
+
+<script>
+/* 문구·그림·눈 위치는 여기서 고친다 */
+const 설정 = {
+  표제: "COMING SOON",
+  문장: "히어로는 전부 죽었다. 도시는 이제 악당들의 것이다.",
+  상태: "AEGIS OFFLINE",
+  그림경로: "assets/img/",        // {코드}_18.webp (가로 2304 × 세로 960)
+  // 눈: 그림 안에서 두 눈동자의 자리(가로 %, 세로 %). 반지름: 빛나는 범위(가로 %, 세로 %)
+  빌런: [
+    { 코드: "A", 영문: "TYRANT",      이명: "타이런트",   색: "#ff3344", 대사: "꿇어라. 두 번 말하지 않는다.",          눈: [[72.6, 22.8], [77.6, 32.6]], 반지름: [2.0, 3.2], 깜박임: 5.3 },
+    { 코드: "B", 영문: "MOTHER",      이명: "마더",       색: "#5dff9a", 대사: "어머, 이건 처음 봐요. 잠깐, 잠깐만요.", 눈: [[33.3, 57.9], [42.3, 41.3]], 반지름: [2.8, 4.2], 깜박임: 7.1 },
+    { 코드: "C", 영문: "MAMMON",      이명: "마몬",       색: "#ffc94a", 대사: "앉게, 친구. 자네가 뭘 원하는지는 아네.", 눈: [[23.5, 37.2], [31.0, 26.9]], 반지름: [1.9, 2.6], 깜박임: 6.2 },
+    { 코드: "D", 영문: "PANDEMONIUM", 이명: "판데모니엄", 색: "#ff5fc4", 대사: "짜잔— 오늘의 주인공 등장!",              눈: [[54.5, 40.0], [62.0, 62.9]], 반지름: [3.2, 5.0], 깜박임: 4.7 },
+  ],
+};
+
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const W = 2304, H = 960, 깊이 = [14, 22, 18, 12];
+
+const row = $("#row"), said = $("#said"), headline = $("#headline");
+$("#status").textContent = 설정.상태; $("#line").textContent = 설정.문장; headline.textContent = 설정.표제;
+
+row.innerHTML = 설정.빌런.map((v, i) => {
+  const [[x1, y1], [x2, y2]] = v.눈, [rx, ry] = v.반지름;
+  const k = .30 * H * 100 / Math.hypot((x2 - x1) * W, (y2 - y1) * H);   // 두 눈 사이가 틀 높이의 30%가 되는 배율
+  const src = 설정.그림경로 + v.코드 + "_18.webp";
+  return `<button type="button" class="gaze" data-i="${i}" aria-label="${v.이명}" style="--z:${v.색};--i:${i};--bt:${v.깜박임}s;--d:${깊이[i % 4]};--k:${k.toFixed(3)};--mx:${(x1 + x2) / 200};--my:${(y1 + y2) / 200};--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--rx:${rx}%;--ry:${ry}%">
+    <span class="frame"><span class="pose"><img class="shade" src="${src}" alt=""><span class="glow"><span class="lens"><img src="${src}" alt=""><i></i></span></span></span></span></button>`;
+}).join("");
+const gazes = $$(".gaze");
+
+function scramble(el) {            // 깨진 글자에서 제 글자로 풀린다(입장 연출과 같은 말투)
+  if (calm || el._s) return; el._s = 1;
+  const text = el.textContent, pool = "ABCDEFGHIKLMNOPRSTUVXYZ", t0 = performance.now(), dur = 450 + text.length * 35;
+  (function tick(now) {
+    const k = Math.min(1, (now - t0) / dur), n = Math.floor(k * text.length);
+    el.textContent = text.slice(0, n) + [...text.slice(n)].map(ch => /[A-Z]/.test(ch) ? pool[Math.random() * pool.length | 0] : ch).join("");
+    if (k < 1) requestAnimationFrame(tick); else { el.textContent = text; el._s = 0; }
+  })(t0);
+}
+
+/* 눈을 고르면 누구인지와 한마디가 뜬다. 마우스는 올리기, 손가락은 누르기, 자판은 초점 */
+function pick(g) {
+  gazes.forEach(x => x.classList.toggle("on", x === g));
+  row.classList.toggle("picked", !!g); said.classList.toggle("show", !!g);
+  if (!g) return;
+  const v = 설정.빌런[g.dataset.i], name = $("b", said);
+  said.style.setProperty("--z", v.색); name._s = 0; name.textContent = v.영문; $("q", said).textContent = v.대사; scramble(name);
+}
+gazes.forEach(g => {
+  g.addEventListener("pointerenter", e => e.pointerType === "mouse" && pick(g));
+  g.addEventListener("pointerleave", e => e.pointerType === "mouse" && pick(null));
+  g.addEventListener("pointerdown", e => e.pointerType !== "mouse" && pick(g.classList.contains("on") ? null : g));
+  g.addEventListener("focus", () => g.matches(":focus-visible") && pick(g));
+  g.addEventListener("blur", () => g.classList.contains("on") && pick(null));
+});
+addEventListener("pointerdown", e => e.pointerType !== "mouse" && !e.target.closest(".gaze") && pick(null));
+
+/* 포인터 쪽으로 시선이 쏠리고, 가까이 가면 윤곽이 조금 드러난다 */
+let queued = 0;
+if (!calm) addEventListener("pointermove", e => {
+  if (queued) return; queued = 1;
+  requestAnimationFrame(() => {
+    queued = 0;
+    row.style.setProperty("--px", (e.clientX / innerWidth * 2 - 1).toFixed(3));
+    row.style.setProperty("--py", (e.clientY / innerHeight * 2 - 1).toFixed(3));
+    gazes.forEach(g => {
+      const r = g.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height * .45);
+      g.style.setProperty("--near", Math.max(0, 1 - d / (r.width * 1.1)).toFixed(3));
+    });
+  });
+});
+
+/* 눈이 다 뜬 뒤에 예고가 뜬다 */
+setTimeout(() => { document.body.classList.add("lit"); scramble(headline); }, calm ? 0 : 설정.빌런.length * 550 + 1400);
+</script>
+</body>
+</html>
