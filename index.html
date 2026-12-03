@@ -101,8 +101,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #defeat{filter:none}
 }
 </style>
+<link rel="stylesheet" href="assets/sound.css">
 </head>
-<body>
+<body data-scene="intro">
+<button type="button" class="sound-toggle" aria-label="효과음 켜기" aria-pressed="false"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">SOUND OFF</span></button>
 <main id="stage" data-stage="idle">
   <div id="feed">
     <canvas id="sigil" aria-hidden="true"></canvas>
@@ -123,6 +125,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <p id="say" class="sr" aria-live="polite"></p>
 </main>
 
+<script src="assets/sound.js"></script>
 <script>
 /* ── 설정: 문구·색·시간은 여기서 고친다 ── */
 const 설정 = {
@@ -278,6 +281,7 @@ async function type(text, id, speed = 설정.글자속도) {
   for (let i = 1; i <= text.length; i++) {
     L.shown = i; S.voice = 1;
     const ch = text[i - 1];
+    if (i % 3 === 0 && ch.trim()) CitySound.cue("text");
     await wait(ch === " " ? speed * .4 : speed + (".,".includes(ch) ? 260 : 0), id);
   }
 }
@@ -285,6 +289,7 @@ async function type(text, id, speed = 설정.글자속도) {
 /* ── 매 프레임 ── */
 let last = 0, tearAt = 0;
 function frame(now) {
+  if (!stage.isConnected) return;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   const t = now / 1000 * (calm ? .3 : 1);
   S.lift += (S.liftTo - S.lift) * (1 - Math.exp(-dt * 3.2));
@@ -339,10 +344,14 @@ requestAnimationFrame(frame);
 
 /* ── 순서 ── */
 async function blips(id) {            // 송신 중의 지직거림
-  try { while (S.stage === "transmit") { await wait(450 + rnd() * 1100, id); if (S.stage === "transmit") S.blip = 1; } } catch (e) { if (e !== CANCEL) throw e; }
+  try { while (S.stage === "transmit") { await wait(450 + rnd() * 1100, id); if (S.stage === "transmit") { S.blip = 1; CitySound.cue("interference"); } } } catch (e) { if (e !== CANCEL) throw e; }
 }
 async function play() {
+  if (S.stage !== "idle") return;
+  S.stage = "starting";
   const id = ++run;
+  await CitySound.unlock();
+  CitySound.ambience("intro"); CitySound.cue("connect");
   try {
     S.stage = stage.dataset.stage = "transmit"; S.liftTo = 1; S.surge = 1;
     connect.hidden = true; skip.hidden = false;
@@ -352,17 +361,20 @@ async function play() {
     await type(설정.끊기는대사, id);
 
     S.stage = stage.dataset.stage = "hack"; S.hackAt = performance.now();
+    CitySound.cue("hack");
     if (!calm) flash.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 420, easing: "ease-out" });
     type(설정.경고대사, id, 24).catch(e => { if (e !== CANCEL) throw e; });
     await wait(500, id);
     const beat = (설정.침입시간 - 500) / (stamps.length + 1.2);
-    for (const el of stamps) { el.classList.add("on"); await wait(beat, id); }
+    for (const [index, el] of stamps.entries()) { el.classList.add("on"); CitySound.cue("stamp", { rate: [.72, 1.18, .55, 1.43][index], pan: (index - 1.5) * .35 }); await wait(beat, id); }
     await wait(beat * 1.2, id);
 
+    CitySound.cue("off");
     S.stage = "off"; feed.style.transform = ""; feed.classList.add("off");
     await wait(520, id);
     S.stage = "gone";
     await wait(900, id);
+    CitySound.cue("defeat");
     say.textContent = 설정.패배문구; defeat.classList.add("show");
     await wait(1400 + 설정.패배유지, id);
     defeat.classList.add("leave");
@@ -370,16 +382,47 @@ async function play() {
     enter();
   } catch (e) { if (e !== CANCEL) throw e; }
 }
-function enter() {
-  run++; skip.hidden = true;
-  if (설정.입장후주소) { location.href = 설정.입장후주소; return; }
+let entering = false;
+async function enter() {
+  if (entering) return;
+  entering = true;
+  run++; CitySound.silence(); skip.hidden = true;
+  if (설정.입장후주소) {
+    // Keep the gesture-unlocked AudioContext across the two scenes. A hard
+    // navigation can suspend sound again on mobile, halfway through the reveal.
+    S.stage = "gone";
+    try {
+      const target = new URL(설정.입장후주소, location.href);
+      const response = await fetch(target, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) throw new Error("Teaser unavailable");
+      const next = new DOMParser().parseFromString(await response.text(), "text/html");
+      const teaser = next.querySelector('script[src="assets/teaser.js"]');
+      if (!teaser) throw new Error("Teaser script missing");
+      next.querySelectorAll("script").forEach(script => script.remove());
+      removeEventListener("resize", resize);
+      document.head.replaceChildren(...[...next.head.childNodes].map(node => document.importNode(node, true)));
+      document.body.replaceChildren(...[...next.body.childNodes].map(node => document.importNode(node, true)));
+      document.body.className = "";
+      document.body.dataset.scene = "teaser";
+      history.pushState({ scene: "teaser" }, "", target);
+      scrollTo(0, 0);
+      CitySound.bind();
+      const script = document.createElement("script");
+      script.src = new URL("assets/teaser.js", target).href;
+      document.body.append(script);
+      addEventListener("popstate", () => location.reload(), { once: true });
+    } catch {
+      location.href = 설정.입장후주소;
+    }
+    return;
+  }
   S.stage = "gone"; feed.style.transform = ""; feed.classList.add("off");
   defeat.className = ""; connect.hidden = true; title.hidden = false;
   requestAnimationFrame(() => title.classList.add("show"));
   $("#replay").focus({ preventScroll: true });
 }
 function reset() {
-  run++; S = fresh(); lines = []; linesEl.textContent = ""; say.textContent = "";
+  run++; CitySound.silence(); S = fresh(); lines = []; linesEl.textContent = ""; say.textContent = "";
   feed.classList.remove("off"); feed.style.transform = "";
   stamps.forEach(el => { el.classList.remove("on"); el.style.translate = el.style.opacity = ""; });
   tears.forEach(el => el.style.cssText = "");

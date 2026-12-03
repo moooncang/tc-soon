@@ -1,0 +1,10 @@
+.sound-toggle{position:fixed;z-index:100;top:1.05rem;right:clamp(1.2rem,4vw,3.5rem);display:flex;align-items:center;gap:.7rem;min-height:44px;padding:.45rem .8rem;border:1px solid #ffffff1b;border-radius:0;background:#05070be8;color:#a3acb8;font:500 .65rem/1.2 "Gothic A1",sans-serif;letter-spacing:.13em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s,border-color .25s}
+.sound-toggle:hover,.sound-toggle:focus-visible{color:#fff;border-color:#ffffff66}
+.sound-toggle:focus-visible{outline:1px solid #d6f0ff;outline-offset:4px}
+.sound-toggle[aria-pressed=true]{color:#e9e4d8}
+.sound-bars{display:flex;align-items:center;gap:2px;height:15px;width:18px}
+.sound-bars i{width:2px;height:3px;background:currentColor;transition:height .3s}
+.sound-toggle[aria-pressed=true] i{animation:meter 1.2s ease-in-out infinite alternate}
+.sound-toggle i:nth-child(2){animation-delay:-.6s}.sound-toggle i:nth-child(3){animation-delay:-.3s}.sound-toggle i:nth-child(4){animation-delay:-.9s}
+@keyframes meter{0%{height:4px}100%{height:14px}}
+@media(prefers-reduced-motion:reduce){.sound-toggle i{animation:none!important}.sound-toggle[aria-pressed=true] i{height:10px}}
